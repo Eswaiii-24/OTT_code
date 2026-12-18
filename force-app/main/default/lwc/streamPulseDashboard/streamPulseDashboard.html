@@ -1,0 +1,230 @@
+
+<template>
+    <lightning-card
+        title="StreamPulse Management Dashboard"
+        icon-name="utility:analytics">
+
+        <div class="dashboard-container">
+
+            <!-- Loading -->
+            <template if:true={isLoading}>
+                <lightning-spinner
+                    alternative-text="Loading dashboard">
+                </lightning-spinner>
+            </template>
+
+            <!-- KPI Cards -->
+            <template if:true={summary}>
+                <div class="kpi-grid">
+
+                    <div class="kpi-card revenue-card">
+                        <p class="kpi-label">Total Revenue Generated</p>
+                        <h2>{totalRevenue}</h2>
+                    </div>
+
+                    <div class="kpi-card royalty-card">
+                        <p class="kpi-label">Total Royalty Amount</p>
+                        <h2>{totalRoyalty}</h2>
+                    </div>
+
+                </div>
+            </template>
+
+            <!-- Dashboard Filters -->
+            <div class="filter-card">
+                <h2>Dashboard Filters</h2>
+
+                <div class="filter-grid">
+
+                    <lightning-input
+                        type="date"
+                        label="Start Date"
+                        value={startDate}
+                        onchange={handleStartDate}>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="date"
+                        label="End Date"
+                        value={endDate}
+                        onchange={handleEndDate}>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="text"
+                        label="Streaming Platform Name"
+                        value={platformName}
+                        onchange={handlePlatform}>
+                    </lightning-input>
+
+                    <lightning-combobox
+                        label="License Status"
+                        value={licenseStatus}
+                        placeholder="All statuses"
+                        options={licenseStatusOptions}
+                        onchange={handleLicenseStatus}>
+                    </lightning-combobox>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <lightning-button
+                        label="Apply Filters"
+                        variant="brand"
+                        onclick={applyFilters}
+                        disabled={isFiltering}>
+                    </lightning-button>
+
+                    <lightning-button
+                        label="Export CSV"
+                        variant="neutral"
+                        onclick={exportCSV}>
+                    </lightning-button>
+
+                </div>
+            </div>
+
+            <!-- Filtering Spinner -->
+            <template if:true={isFiltering}>
+                <lightning-spinner
+                    alternative-text="Filtering transactions">
+                </lightning-spinner>
+            </template>
+
+            <!-- Filtered Transactions -->
+            <!-- Always display this section -->
+            <div class="results-card">
+
+                <h2>Filtered Transactions</h2>
+
+                <template if:true={hasTransactions}>
+
+                    <table class="transaction-table">
+
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Date</th>
+                                <th>Revenue</th>
+                                <th>Royalty</th>
+                                <th>Platform</th>
+                                <th>License Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <template
+                                for:each={transactions}
+                                for:item="item">
+
+                                <tr key={item.transactionName}>
+                                    <td>{item.transactionName}</td>
+                                    <td>{item.transactionDate}</td>
+                                    <td>{item.revenue}</td>
+                                    <td>{item.royalty}</td>
+                                    <td>{item.platformName}</td>
+                                    <td>{item.licenseStatus}</td>
+                                </tr>
+
+                            </template>
+                        </tbody>
+
+                    </table>
+
+                </template>
+
+                <template if:false={hasTransactions}>
+                    <p>
+                        No matching transactions found.
+                        Apply filters or check your transaction records.
+                    </p>
+                </template>
+
+            </div>
+
+            <!-- Error Message -->
+            <template if:true={error}>
+                <div class="error-message">
+                    {error}
+                </div>
+            </template>
+
+            <!-- Revenue vs Royalty Chart -->
+            <div class="chart-card">
+
+                <h2>Revenue vs Royalty</h2>
+
+                <svg viewBox="0 0 330 220" role="img">
+
+                    <line
+                        x1="25"
+                        y1="180"
+                        x2="305"
+                        y2="180"
+                        stroke="#94a3b8"
+                        stroke-width="1"/>
+
+                    <template
+                        for:each={chartBars}
+                        for:item="bar">
+
+                        <g key={bar.label}>
+
+                            <rect
+                                x={bar.x}
+                                y={bar.y}
+                                width="65"
+                                height={bar.height}
+                                rx="5"
+                                fill="#1687d9"/>
+
+                            <text
+                                x={bar.x}
+                                y="200"
+                                text-anchor="middle"
+                                font-size="12">
+
+                                {bar.label}
+
+                            </text>
+
+                        </g>
+
+                    </template>
+
+                </svg>
+
+            </div>
+
+            <!-- Monthly Revenue Trend -->
+            <div class="chart-card">
+
+                <h2>Monthly Revenue Trend</h2>
+
+                <template if:true={hasTrend}>
+
+                    <svg viewBox="0 0 400 220" role="img">
+
+                        <polyline
+                            points={trendPoints}
+                            fill="none"
+                            stroke="#1687d9"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"/>
+
+                    </svg>
+
+                </template>
+
+                <template if:false={hasTrend}>
+                    <p>No monthly transaction data available.</p>
+                </template>
+
+            </div>
+
+        </div>
+
+    </lightning-card>
+</template>
